@@ -662,6 +662,9 @@
   (testing "a reader tag keeps the location of the tagged form"
     (is (= {:row 2 :col 1 :end-row 2 :end-col 4}
            (meta (e/parse-string "#foo\n(x)" {:readers {'foo identity}})))))
+  (testing "a reader tag keeps the source of the tagged form"
+    (is (= "(x)"
+           (:source (meta (e/parse-string "#foo\n(x)" {:readers {'foo identity} :source true}))))))
   (testing "a reader conditional keeps the location of the selected form"
     (is (= {:row 2 :col 2 :end-row 2 :end-col 5}
            (meta (e/parse-string "#?(:clj\n (x))" {:read-cond :allow :features #{:clj}})))))
