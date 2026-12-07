@@ -39,6 +39,9 @@
 (def eof #?(:clj (Object.) :cljs (js/Object.) :cljd ^:unique (Object.) :cljr (Object.)))
 (def continue #?(:clj (Object.) :cljs (js/Object.) :cljd ^:unique (Object.) :cljr (Object.)))
 (def expected-delimiter #?(:clj (Object.) :cljs (js/Object.) :cljd ^:unique (Object.) :cljr (Object.)))
+
+(deftype InnerForm [obj])
+
 #?(:cljs (def Exception js/Error))
 
 (defn throw-reader
@@ -475,7 +478,7 @@
                 ctx (assoc ctx :delims (->Delims \) opened row col))
                 match (parse-first-matching-condition ctx reader)]
             (if (non-match? match) continue
-                (attach-splice match splice? true))))))
+                (->InnerForm (attach-splice match splice? true)))))))
 
 (defn get-auto-resolve
   ([ctx reader next-val]
@@ -641,7 +644,7 @@
                           (readers sym))
                         #?(:cljs (*cljs-data-readers* sym)
                            :default (default-data-readers sym)))]
-              (if f (f data)
+              (if f (->InnerForm (f data))
                   (throw (new #?(:clj Exception :cljs js/Error :cljd Exception :cljr Exception)
                               (str "No reader function for tag " sym)))))))))))
 
@@ -871,7 +874,9 @@
            (recur ctx reader desugar)
            (if (identical? expected-delimiter obj)
              obj
-             (let [auto-resolve-ns (:auto-resolve-ns ctx)
+             (let [inner? (instance? InnerForm obj)
+                   obj (if inner? (.-obj ^InnerForm obj) obj)
+                   auto-resolve-ns (:auto-resolve-ns ctx)
                    _ (when auto-resolve-ns
                        (when-let [ns-parsed (when (and (seq? obj)
                                                        (= 'ns (first obj)))
@@ -904,6 +909,8 @@
                             :cljd (.trim (r/source-subs reader offset (r/current-index reader)))
                             :cljr (.Trim (subs (str buf) offset))))
                    loc? (and ir? (or (and iobj??
+                                          (or (not inner?)
+                                              (not (contains? (meta obj) (:row-key ctx))))
                                           (or (not location?)
                                               (location? obj)))
                                      postprocess))

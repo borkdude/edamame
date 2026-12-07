@@ -4,6 +4,10 @@ For a list of breaking changes, check [here](#breaking-changes)
 
 [Edamame](https://github.com/borkdude/edamame): configurable EDN and Clojure parser with location metadata and more
 
+## Unreleased
+
+- Keep the location metadata of a form after a reader tag or a `#?` read with `:read-cond :allow`
+
 ## 1.6.44
 
 - Throw EOF errors for reader macros with missing forms at the end of input
