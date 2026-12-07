@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-
-if [ -z "$CIRCLE_PULL_REQUEST" ] && [ "$CIRCLE_BRANCH" = "master" ]
-then
-    lein "do" clean, deploy clojars
-fi
-
-exit 0;

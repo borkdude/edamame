@@ -18,6 +18,7 @@
                       io.github.borkdude/deflet {:mvn/version "0.1.0"}
                       org.flatland/ordered {:mvn/version "1.15.11"}
                       org.clojure/data.json {:mvn/version "2.5.0"}}}
+  :clojure-1.12.6 {:override-deps {org.clojure/clojure {:mvn/version "1.12.6"}}}
   :dev {:extra-deps {org.clojure/clojure {:mvn/version "1.10.0"}}}
   :clj-test-runner
   {:extra-deps {com.cognitect/test-runner

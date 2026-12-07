@@ -10,7 +10,6 @@ pom.xml.asc
 /.nrepl-port
 .hgignore
 .hg/
-/bb
 .clj-kondo/.cache
 /.cpcache
 /cljs-test-runner-out
