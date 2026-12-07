@@ -301,7 +301,7 @@ delimiters. This can be used to fix incomplete expressions:
 
 For the node tests, ensure clojure is installed as a command line tool as shown [here](https://clojure.org/guides/getting_started#_installation_on_mac_via_homebrew).
 
-- JVM tests require [Leiningen](https://leiningen.org/) to be installed.
+- JVM tests require the [Clojure CLI](https://clojure.org/guides/install_clojure) to be installed.
 - CLR tests assume .NET 8.0 or later is installed along with the cljr tool.
 
 Then run the following:

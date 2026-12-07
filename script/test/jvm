@@ -3,7 +3,7 @@
 set -eo pipefail
 
 echo "Testing with Clojure 1.10.3"
-lein with-profiles +clojure-1.10.3 test
+clojure -M:test:clj-test-runner
 
 echo "Testing with Clojure 1.12.6"
-lein with-profiles +clojure-1.12.6 test
+clojure -M:test:clojure-1.12.6:clj-test-runner
