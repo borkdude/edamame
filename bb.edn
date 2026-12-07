@@ -1,9 +1,33 @@
-{:tasks
- {test:cljd {:doc "Run tests on ClojureDart"
+{:deps {io.github.babashka/deps-deploy {:mvn/version "0.0.1"}}
+ :paths ["bb"]
+ :tasks
+ {:requires ([clojure.string :as str]
+             [utils])
+
+  test:cljd {:doc "Run tests on ClojureDart"
              :task (shell "script/test/cljd")}
+
   quickdoc {:doc "Invoke quickdoc"
             :extra-deps {io.github.borkdude/quickdoc {:git/sha "25784ca358f3f7d524db2e6e6969324061ffae60"}}
             :task (exec 'quickdoc.api/quickdoc)
             :exec-args {:git/branch "master"
                         :github/repo "https://github.com/borkdude/edamame"
-                        :source-paths ["src/edamame/core.cljc"]}}}}
+                        :source-paths ["src/edamame/core.cljc"]}}
+
+  bump-release {:doc "Bump release counter and turn the Unreleased changelog header into the new version"
+                :task (let [changelog (slurp "CHANGELOG.md")]
+                        (when-not (str/includes? changelog "## Unreleased")
+                          (throw (ex-info "CHANGELOG.md has no ## Unreleased header" {})))
+                        (utils/bump-version)
+                        (let [new-version (utils/format-version)]
+                          (spit "CHANGELOG.md" (str/replace-first changelog
+                                                                 "## Unreleased"
+                                                                 (str "## " new-version)))
+                          (shell "git add resources/EDAMAME_VERSION CHANGELOG.md")
+                          (shell "git commit -m" (str "v" new-version))
+                          (shell "git tag" (str "v" new-version))
+                          (shell "git push --tags")))}
+
+  publish {:doc "Deploy to Clojars, then push. --bump runs bump-release first"
+           :extra-paths ["."]
+           :exec-fn tasks/publish}}}
