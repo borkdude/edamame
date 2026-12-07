@@ -659,6 +659,15 @@
   (testing "location overrides location keys in metadata from ^"
     (is (= {:bar 1 :row 1 :col 1 :end-row 1 :end-col 22}
            (meta (e/parse-string "^{:row 99 :bar 1} (x)")))))
+  (testing "a reader tag keeps the location of the tagged form"
+    (is (= {:row 2 :col 1 :end-row 2 :end-col 4}
+           (meta (e/parse-string "#foo\n(x)" {:readers {'foo identity}})))))
+  (testing "a reader conditional keeps the location of the selected form"
+    (is (= {:row 2 :col 2 :end-row 2 :end-col 5}
+           (meta (e/parse-string "#?(:clj\n (x))" {:read-cond :allow :features #{:clj}})))))
+  (testing "a reader tag result without metadata gets the location of the tag"
+    (is (= {:row 1 :col 1 :end-row 1 :end-col 9}
+           (meta (e/parse-string "#foo (x)" {:readers {'foo (fn [_] [1])}})))))
   (testing "metadata includes location and source"
     (is (= [{:source "(x)" :row 1 :col 2 :end-row 1 :end-col 5}
             {:source "y" :row 2 :col 2 :end-row 2 :end-col 3}]
