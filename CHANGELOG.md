@@ -6,7 +6,7 @@ For a list of breaking changes, check [here](#breaking-changes)
 
 ## Unreleased
 
-- Keep the location of a form after a reader tag or reader conditional
+- Keep the location metadata of a form after a reader tag or a `#?` read with `:read-cond :allow`
 
 ## 1.6.44
 
