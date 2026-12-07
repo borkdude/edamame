@@ -874,7 +874,7 @@
            (recur ctx reader desugar)
            (if (identical? expected-delimiter obj)
              obj
-             (let [inner? (and (= \# c) (instance? InnerForm obj))
+             (let [inner? (instance? InnerForm obj)
                    obj (if inner? (.-obj ^InnerForm obj) obj)
                    auto-resolve-ns (:auto-resolve-ns ctx)
                    _ (when auto-resolve-ns
