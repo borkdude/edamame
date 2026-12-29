@@ -244,7 +244,7 @@
         nil (throw-reader ctx
                           reader
                           (str "EOF while reading, expected " opened " to match " opened " at [" row "," col "]")
-                          {:edamame/eof true
+                          {:ex-kind :eof
                            :edamame/expected-delimiter (str opened)
                            :edamame/opened-delimiter (str opened)
                            :edamame/opened-delimiter-loc {:row row
@@ -300,7 +300,7 @@
   (identical? v non-match))
 
 (defn throw-eof-while-reading [ctx reader]
-  (throw-reader ctx reader "EOF while reading" {:edamame/eof true}))
+  (throw-reader ctx reader "EOF while reading" {:ex-kind :eof}))
 
 (defn parse-next-or-throw-eof
   "Parses the next form. Throws an EOF error at the end of input."
@@ -330,7 +330,7 @@
            (throw-reader ctx
                          reader
                          (str "EOF while reading, expected " delimiter " to match " opened " at [" row "," col "]")
-                         {:edamame/eof true
+                         {:ex-kind :eof
                           :edamame/expected-delimiter (str delimiter)
                           :edamame/opened-delimiter (str opened)
                           :edamame/opened-delimiter-loc {:row row
@@ -359,13 +359,13 @@
       (if (identical? \" ch)
         (str sb)
         (if (nil? ch)
-          (throw-reader ctx reader "Error while parsing regex" {:edamame/eof true})
+          (throw-reader ctx reader "Error while parsing regex" {:ex-kind :eof})
           (do
             #?(:clj (.append sb ch) :cljs (.append sb ch) :cljd (doto sb (.write ch)) :cljr (.Append sb (str ch)))
             (when (identical? \\ ch)
               (let [ch (r/read-char reader)]
                 (when (nil? ch)
-                  (throw-reader ctx reader "Error while parsing regex" {:edamame/eof true}))
+                  (throw-reader ctx reader "Error while parsing regex" {:ex-kind :eof}))
                 #?(:clj (.append sb ch) :cljs (.append sb ch) :cljd (doto sb (.write ch)) :cljr (.Append sb (str ch)))))
             (recur (r/read-char reader))))))))
 
@@ -407,7 +407,7 @@
     (throw-reader ctx
                   reader
                   (str "EOF while reading, expected " expected " to match " char " at [" row "," col "]")
-                  {:edamame/eof true
+                  {:ex-kind :eof
                    :edamame/expected-delimiter (str expected)
                    :edamame/opened-delimiter (str char)})))
 
@@ -558,7 +558,7 @@
   [ctx #?(:cljs ^not-native reader :default reader)]
   (let [c (r/peek-char reader)]
     (case c
-      nil (throw-reader ctx reader "Unexpected EOF." {:edamame/eof true})
+      nil (throw-reader ctx reader "Unexpected EOF." {:ex-kind :eof})
       \" (if-let [v (:regex ctx)]
            (let [pat (read-regex-pattern ctx reader)]
              (if (true? v)

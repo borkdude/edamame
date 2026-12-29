@@ -6,7 +6,7 @@ For a list of breaking changes, check [here](#breaking-changes)
 
 ## Unreleased
 
-- Add `:edamame/eof true` to the ex-data of errors at the end of input
+- Add `:ex-kind :eof` to the ex-data of errors at the end of input
 
 ## 1.6.45
 

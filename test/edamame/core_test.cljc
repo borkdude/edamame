@@ -152,16 +152,16 @@
                             (e/parse-string "#?" {:read-cond opt}))))))
 
 (deftest eof-ex-data-test
-  (let [eof (fn [s]
-              (try (e/parse-string s {:all true :read-cond :allow :features #{:clj}})
-                   (catch #?(:clj Exception :cljs :default :cljd cljd.core/ExceptionInfo :cljr Exception) e
-                     (:edamame/eof (ex-data e)))))]
-    (testing "errors at the end of input have :edamame/eof true"
+  (let [ex-kind (fn [s]
+                  (try (e/parse-string s {:all true :read-cond :allow :features #{:clj}})
+                       (catch #?(:clj Exception :cljs :default :cljd cljd.core/ExceptionInfo :cljr Exception) e
+                         (:ex-kind (ex-data e)))))]
+    (testing "errors at the end of input have :ex-kind :eof"
       (doseq [s ["(" "[1" "{:a" "#{1" "\"a" "#\"a" "#\"\\" "#" "'" "#?" "#?(" "#?(:clj 1"]]
-        (is (true? (eof s)) s)))
-    (testing "other errors do not have :edamame/eof"
+        (is (= :eof (ex-kind s)) s)))
+    (testing "other errors do not have :ex-kind"
       (doseq [s [")" "(]" "{:a}"]]
-        (is (nil? (eof s)) s)))))
+        (is (nil? (ex-kind s)) s)))))
 
 (deftest fix-expression-test
   (let [incomplete "{:a (let [x 5"
@@ -796,7 +796,7 @@
        (catch #?(:clj Exception :cljs :default :cljd cljd.core/ExceptionInfo :cljr Exception) e
          (is (= {:type :edamame/error,
                  :row 1, :col 2,
-                 :edamame/eof true
+                 :ex-kind :eof
                  :edamame/expected-delimiter "\"",
                  :edamame/opened-delimiter "\"",
                  :edamame/opened-delimiter-loc {:row 1, :col 1}}
