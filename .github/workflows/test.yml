@@ -3,9 +3,6 @@ name: Test
 on:
   workflow_dispatch:
   push:
-    branches:
-      - 'master'
-      - 'cljd'
   pull_request:
     branches:
       - 'master'
