@@ -4,6 +4,10 @@ For a list of breaking changes, check [here](#breaking-changes)
 
 [Edamame](https://github.com/borkdude/edamame): configurable EDN and Clojure parser with location metadata and more
 
+## Unreleased
+
+- Add `:edamame/eof true` to the ex-data of errors at the end of input
+
 ## 1.6.45
 
 - Keep the location metadata of a form after a reader tag or a `#?` read with `:read-cond :allow`
